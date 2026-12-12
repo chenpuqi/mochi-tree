@@ -240,6 +240,31 @@ body.picking .stage { opacity: .82; }
 .video-stage.has-clip canvas { display: none; }
 .video-stage.has-clip video { display: block; }
 
+/* Clip length presets above the record controls. */
+.video-lengths {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+}
+.video-len {
+  flex: 1;
+  height: 32px;
+  border-radius: 9px;
+  border: 1px solid rgba(29, 29, 31, 0.14);
+  background: rgba(29, 29, 31, 0.06);
+  color: rgba(29, 29, 31, 0.66);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s var(--ease-apple);
+}
+.video-len:hover { background: rgba(29, 29, 31, 0.11); }
+.video-len.active {
+  background: #f8ce46;
+  border-color: #ec9e38;
+  color: #1d1d1f;
+}
+
 /* Language switch, sits just under the top-right icon cluster. */
 .lang-toggle {
   position: fixed;

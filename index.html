@@ -1716,7 +1716,13 @@
         <canvas id="videoLiveCanvas"></canvas>
         <video id="videoPreview" playsinline loop muted></video>
       </div>
-      <div id="videoStatus" class="video-status" data-i18n="video.hint.idle">点「开始录制」捕捉 6 秒画面</div>
+      <div class="video-lengths" id="videoLengths" role="group" aria-label="Length" >
+        <button type="button" class="video-len active" data-seconds="6" data-i18n="video.len.6">6 秒</button>
+        <button type="button" class="video-len" data-seconds="15" data-i18n="video.len.15">15 秒</button>
+        <button type="button" class="video-len" data-seconds="30" data-i18n="video.len.30">30 秒</button>
+        <button type="button" class="video-len" data-seconds="60" data-i18n="video.len.60">60 秒</button>
+      </div>
+      <div id="videoStatus" class="video-status">点「开始录制」捕捉 6 秒画面</div>
       <div style="display: flex; gap: 12px; justify-content: center;" >
         <button type="button" id="videoRecordBtn" class="icon-circle-btn primary" aria-label="Record" >
           <svg viewBox="0 0 24 24" ><circle cx="12" cy="12" r="7" fill="currentColor" stroke="none" /></svg>
@@ -4439,6 +4445,8 @@
       let recordedChunks = [];
       let recordedBlobUrl = '';
       let recordedBlob = null;
+      let recordSeconds = 6;
+      let recordTimer = 0;
 
       /* Mirror the live scene into the recorder preview. */
       function drawLivePreview() {
@@ -4523,16 +4531,26 @@
         };
 
         mediaRecorder.start();
-        videoStatus.textContent = t('video.hint.recording');
+        videoStatus.textContent = t('video.hint.recording', { s: recordSeconds });
         videoRecordBtn.classList.add('recording');
         videoRecordBtn.setAttribute('aria-label', 'Stop Recording');
 
-        // Stop after a short take so the clip stays easy to share.
-        setTimeout(() => stopRecording(), 6000);
+        // Count down so the remaining time is visible while the take runs.
+        clearInterval(recordTimer);
+        let left = recordSeconds;
+        recordTimer = setInterval(() => {
+          left -= 1;
+          if (left <= 0) {
+            stopRecording();
+            return;
+          }
+          videoStatus.textContent = t('video.hint.countdown', { s: left });
+        }, 1000);
       }
 
       function stopRecording() {
         if (!mediaRecorder || mediaRecorder.state === 'inactive') return;
+        clearInterval(recordTimer);
         mediaRecorder.stop();
         mediaRecorder = null;
         videoRecordBtn.classList.remove('recording');
@@ -4547,7 +4565,7 @@
         pulseAura();
 
         videoModal.classList.add('open');
-        videoStatus.textContent = t('video.hint.idle');
+        videoStatus.textContent = t('video.hint.idleFor', { s: recordSeconds });
         if (recordedBlobUrl && recordedBlob && recordedBlob.size >= 1024) {
           videoStage.classList.add('has-clip');
           videoPreview.src = recordedBlobUrl;
@@ -4565,6 +4583,16 @@
       videoRecordBtn.addEventListener('click', () => {
         if (mediaRecorder) stopRecording();
         else startRecording();
+      });
+
+      // Pick how long the take should run.
+      document.querySelectorAll('.video-len').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (mediaRecorder) return;
+          recordSeconds = parseInt(btn.dataset.seconds, 10) || 6;
+          document.querySelectorAll('.video-len').forEach((b) => b.classList.toggle('active', b === btn));
+          videoStatus.textContent = t('video.hint.idleFor', { s: recordSeconds });
+        });
       });
 
       videoDownloadBtn.addEventListener('click', () => {
@@ -4588,6 +4616,12 @@
           videoModal.classList.remove('open');
           stopLivePreview();
         }
+      });
+
+      // Keep the recorder labels in sync when the language changes.
+      window.addEventListener('langchange', () => {
+        if (mediaRecorder) return;
+        videoStatus.textContent = t('video.hint.idleFor', { s: recordSeconds });
       });
 
       // A backgrounded tab throttles the render loop, which would record an
