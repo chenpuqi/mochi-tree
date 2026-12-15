@@ -1,6 +1,6 @@
 # Merry Christmas Tree
 
-> 在线地址：https://merryxmas.cv/
+> 在线地址：https://cangxing.cv/
 
 一个 3D 圣诞树挂件页面：打开后先选一个形象（上传图片并手绘勾勒轮廓，或直接用默认麻薯），
 选好的图片会替换整棵树上所有挂件的贴图。
